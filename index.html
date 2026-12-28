@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Swell &amp; Counterweight — Coastal Harbor Physics</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./src/theme.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.170.0/build/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="viewport" aria-label="Swell and Counterweight 3D Harbor"></div>
+
+  <div id="hud" class="hud hidden" role="region" aria-label="Harbor Crane Telemetry">
+    <header class="hud-top">
+      <section class="panel brass-tag manifest-panel">
+        <div class="panel-head">
+          <span id="icon-manifest" class="svg-slot"></span>
+          <div>
+            <h1 class="title-sm">Swell &amp; Counterweight</h1>
+            <p id="tide-subtitle" class="mono sub-label">TIDE I · CALM BASIN</p>
+          </div>
+        </div>
+        <ul id="manifest-list" class="manifest-list"></ul>
+      </section>
+
+      <section class="panel brass-tag hold-banner hidden" id="hold-banner">
+        <span id="icon-anchor" class="svg-slot"></span>
+        <div class="hold-copy">
+          <span class="mono hold-title">HOLDING TRIM</span>
+          <div class="hold-track"><div id="hold-bar" class="hold-fill"></div></div>
+        </div>
+        <span id="hold-timer" class="mono hold-sec">3.0s</span>
+      </section>
+
+      <section class="panel brass-tag gauge-panel">
+        <div class="inclinometer-wrap">
+          <svg class="inclinometer" viewBox="0 0 120 72" aria-label="Barge Tilt Gauge">
+            <path d="M 12 62 A 48 48 0 0 1 108 62" fill="none" stroke="#EFE6D5" stroke-opacity="0.22" stroke-width="6" />
+            <path d="M 12 62 A 48 48 0 0 1 25 27" fill="none" stroke="#D94E34" stroke-width="6" />
+            <path d="M 95 27 A 48 48 0 0 1 108 62" fill="none" stroke="#D94E34" stroke-width="6" />
+            <line x1="60" y1="14" x2="60" y2="22" stroke="#EFE6D5" stroke-width="1.5" />
+            <g id="tilt-needle" transform="rotate(0 60 62)">
+              <line x1="60" y1="62" x2="60" y2="19" stroke="#EFE6D5" stroke-width="2.5" stroke-linecap="round" />
+              <circle cx="60" cy="62" r="4.5" fill="#B69354" stroke="#1E4D58" stroke-width="1.5" />
+            </g>
+          </svg>
+          <div class="gauge-readouts">
+            <div class="metric"><span class="metric-k">LIST</span><span id="readout-tilt" class="mono metric-v">0.0°</span></div>
+            <div class="metric"><span class="metric-k">LOAD</span><span id="readout-mass" class="mono metric-v">0.00 t</span></div>
+            <div class="metric"><span class="metric-k">DRAFT</span><span id="readout-draft" class="mono metric-v">0.42 m</span></div>
+          </div>
+        </div>
+        <div class="plimsoll-row">
+          <span class="mono plimsoll-k">PLIMSOLL FREEBOARD</span>
+          <div class="plimsoll-track">
+            <div id="plimsoll-fill" class="plimsoll-fill"></div>
+            <span class="plimsoll-mark" title="Max Safe Waterline"></span>
+          </div>
+        </div>
+      </section>
+    </header>
+
+    <footer class="hud-bottom">
+      <div class="panel brass-tag controls-hint">
+        <div class="key-group"><kbd>A</kbd><kbd>D</kbd><span>Slew</span></div>
+        <div class="key-group"><kbd>W</kbd><kbd>S</kbd><span>Trolley</span></div>
+        <div class="key-group"><kbd>Q</kbd><kbd>E</kbd><span>Hoist</span></div>
+        <div class="key-group"><kbd>SPACE</kbd><span>Hook</span></div>
+        <div class="key-group"><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><span>Camera</span></div>
+      </div>
+
+      <div class="action-dock">
+        <button id="btn-hoist-down" class="btn brass-btn" type="button" title="Lower Hoist (Q)">LOWER</button>
+        <button id="btn-hoist-up" class="btn brass-btn" type="button" title="Raise Hoist (E)">RAISE</button>
+        <button id="btn-hook" class="btn pennant-cta" type="button" title="Grab or Release Cargo (Space)">
+          <span id="icon-hook" class="svg-slot"></span>
+          <span id="hook-label">GRAB CARGO</span>
+        </button>
+        <button id="btn-cam" class="btn brass-btn icon-only" type="button" title="Cycle Camera View (C)">
+          <span id="icon-compass" class="svg-slot"></span>
+        </button>
+        <button id="btn-audio" class="btn brass-btn icon-only" type="button" title="Toggle Harbor Audio">
+          <span id="icon-bell" class="svg-slot"></span>
+        </button>
+        <button id="btn-restart" class="btn brass-btn" type="button" title="Reset Tide (R)">RESET</button>
+      </div>
+    </footer>
+  </div>
+
+  <div id="overlay" class="overlay" role="dialog" aria-modal="true">
+    <div class="overlay-card brass-tag">
+      <p id="overlay-kicker" class="mono kicker">NORTH BREAKWATER · BERTH 04</p>
+      <h2 id="overlay-title" class="overlay-title">Swell &amp; Counterweight</h2>
+      <p id="overlay-body" class="overlay-body">
+        Hoist cargo from the sunlit stone quay onto the rolling wooden lighter. Balance heavy iron drums against cedar crates, keep the Plimsoll waterline clear, and hold steady for 3 seconds to clear the tide.
+      </p>
+      <div id="overlay-stats" class="overlay-stats hidden"></div>
+      <div class="overlay-actions">
+        <button id="btn-overlay-primary" class="btn pennant-cta lg" type="button">LAUNCH TIDE I</button>
+        <button id="btn-overlay-secondary" class="btn brass-btn hidden" type="button">REPLAY TIDE</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast brass-tag hidden" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
